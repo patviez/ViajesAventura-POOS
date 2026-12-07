@@ -12,7 +12,7 @@ ADMIN_OPTIONS = {
     "4": ("Consultar reservas", list_reservations),
     "5": ("Registrar avance de un viaje", register_progress),
     "6": ("Consultar avance de un viaje", show_progress),
-    "7": ("Pasajeros por paquete, período y estado", passengers_report),
+    "7": ("Pasajeros por paquete, periodo y estado", passengers_report),
 }
 
 CLIENT_OPTIONS = {
@@ -29,13 +29,13 @@ def run_authenticated_menu(session):
         print(f"\n***** Viajes Aventura | {session['full_name']} ({session['role']}) *****")
         for key, (label, _) in options.items():
             print(f"{key}. {label}")
-        print("9. Cerrar sesión")
-        choice = input("\nSeleccione una opción: ").strip()
+        print("9. Cerrar sesion")
+        choice = input("\nSeleccione una opcion: ").strip()
 
         if choice == "9":
-            print("Sesión cerrada.")
+            print("Sesion cerrada.")
             return
         if choice in options:
             run_safely(options[choice][1], session)
         else:
-            print("Opción no válida.")
+            print("Opcion no valida.")

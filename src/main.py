@@ -13,10 +13,10 @@ def main():
         print("\n" + "=" * 35)
         print("   BIENVENIDO A VIAJES AVENTURA")
         print("=" * 35)
-        print("1. Iniciar sesión")
+        print("1. Iniciar sesion")
         print("2. Registrarse como cliente")
         print("0. Salir")
-        option = input("\nSeleccione una opción: ").strip()
+        option = input("\nSeleccione una opcion: ").strip()
 
         try:
             if option == "1":
@@ -26,10 +26,10 @@ def main():
             elif option == "2":
                 ask_client_registration()
             elif option == "0":
-                print("\n¡Hasta pronto!")
+                print("\nHasta pronto!")
                 break
             else:
-                print("\nOpción no válida.")
+                print("\nOpcion no valida.")
         except DatabaseError as error:
             print(f"\n{error}")
 

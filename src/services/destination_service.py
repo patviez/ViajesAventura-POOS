@@ -17,7 +17,7 @@ def _get_existing(destination_id):
 
 
 def create_destination(session, name, description, activities, base_cost):
-    """RF-01: registra un destino válido y con nombre único."""
+
     require_admin(session)
     destination = Destination(name, description, activities, base_cost)
     _ensure_unique_name(destination.name)
@@ -25,7 +25,7 @@ def create_destination(session, name, description, activities, base_cost):
 
 
 def list_destinations(session):
-    """RF-04: lista todos los destinos (los retirados se marcan como tales)."""
+
     require_admin(session)
     return DestinationDAO.list_all()
 
@@ -36,7 +36,7 @@ def get_destination(session, destination_id):
 
 
 def update_destination(session, destination_id, name, description, activities, base_cost):
-    """RF-02: modifica los datos; el estado (activo/retirado) no cambia aquí."""
+
     require_admin(session)
     current = _get_existing(destination_id)
     destination = Destination(name, description, activities, base_cost,
@@ -47,7 +47,7 @@ def update_destination(session, destination_id, name, description, activities, b
 
 
 def delete_destination(session, destination_id):
-    """RF-03: elimina solo si nunca fue usado en un paquete."""
+
     require_admin(session)
     _get_existing(destination_id)
     if DestinationDAO.is_in_package(destination_id):
@@ -56,7 +56,7 @@ def delete_destination(session, destination_id):
 
 
 def retire_destination(session, destination_id):
-    """RF-03: el destino deja de ofrecerse, pero los paquetes y viajes anteriores lo conservan."""
+
     require_admin(session)
     destination = _get_existing(destination_id)
     destination.retire()

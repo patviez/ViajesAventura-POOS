@@ -31,7 +31,7 @@ class ProgressDAO(BaseDAO):
 
     @classmethod
     def list_for_passenger(cls, passenger_id):
-        """RF-14: etapas del pasajero en el orden del itinerario, con fecha y responsable."""
+
         sql = ("SELECT pp.destination_id, d.name, pd.visit_order, pp.status, pp.registered_date, u.full_name "
                "FROM passenger_progress pp "
                "JOIN passengers ps ON ps.id = pp.passenger_id "
@@ -48,7 +48,7 @@ class ProgressDAO(BaseDAO):
 
     @classmethod
     def passenger_report(cls, package_id=None, date_from=None, date_to=None):
-        """RF-16: pasajeros de reservas confirmadas, con su estado de viaje derivado de sus etapas."""
+
         sql = ("SELECT ps.id, ps.full_name, ps.document_number, r.id, p.name, dep.start_date, "
                "dep.end_date, pp.status "
                "FROM passengers ps JOIN reservations r ON r.id = ps.reservation_id "

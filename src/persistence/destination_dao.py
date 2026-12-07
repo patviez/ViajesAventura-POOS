@@ -47,7 +47,7 @@ class DestinationDAO(BaseDAO):
 
     @classmethod
     def find_by_name(cls, name):
-        """Busca por nombre sin distinguir mayúsculas (funciona igual en SQLite y MySQL)."""
+
         sql = f"SELECT {cls.COLUMNS} FROM {cls.TABLE} WHERE LOWER(name) = LOWER(?)"
         rows = cls._query(sql, (name,), "buscar el destino por nombre")
         return cls._convert(rows[0]) if rows else None

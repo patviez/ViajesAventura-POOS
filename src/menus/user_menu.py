@@ -6,25 +6,25 @@ from services.auth import authenticate, register_client
 
 def ask_login():
     email = input("Correo: ")
-    password = getpass.getpass("Contraseña: ")
+    password = getpass.getpass("Contrasena: ")
     try:
         session = authenticate(email, password)
-    except PermissionError as error:  # bloqueo temporal por intentos fallidos
+    except PermissionError as error:
         print(error)
         return None
     if session is None:
-        print("Correo o contraseña incorrectos.")
+        print("Correo o contrasena incorrectos.")
     else:
-        print(f"Sesión iniciada. Bienvenido/a, {session['full_name']}.")
+        print(f"Sesion iniciada. Bienvenido/a, {session['full_name']}.")
     return session
 
 
 def ask_client_registration():
     name = ask("Nombre completo: ", User.validate_full_name)
     email = ask("Correo: ", User.normalize_email)
-    password = ask("Contraseña: ", User.validate_password, getpass.getpass)
-    if password != getpass.getpass("Repita la contraseña: "):
-        print("Las contraseñas no coinciden.")
+    password = ask("Contrasena: ", User.validate_password, getpass.getpass)
+    if password != getpass.getpass("Repita la contrasena: "):
+        print("Las contrasenas no coinciden.")
         return None
     try:
         user_id = register_client(name, email, password)

@@ -45,13 +45,13 @@ class DepartureDAO(BaseDAO):
     def _offers(cls, rows):
         itineraries = cls._itineraries()
         return [OfferRow(departure_id=r[0], package_id=r[1], package_name=r[2],
-                         itinerary=" → ".join(itineraries.get(r[1], [])), start_date=to_iso(r[3]),
+                         itinerary=" -> ".join(itineraries.get(r[1], [])), start_date=to_iso(r[3]),
                          end_date=to_iso(r[4]), total_slots=r[5], available_slots=r[6],
                          price_per_traveler=to_float(r[7])) for r in rows]
 
     @classmethod
     def list_offers(cls, from_date, package_id=None):
-        """RF-08: salidas que aún no comienzan; las agotadas se incluyen y se muestran como no disponibles."""
+
         sql, params = _OFFER_SELECT + " WHERE d.start_date >= ?", [from_date]
         if package_id is not None:
             sql += " AND p.id = ?"

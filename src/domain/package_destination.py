@@ -1,5 +1,5 @@
 class PackageDestination:
-    """Clase de asociación entre Package y Destination (tabla package_destinations)."""
+
 
     def __init__(self, package_id, destination_id, visit_order):
         self.package_id = package_id

@@ -23,7 +23,7 @@ class IntegrationBase(unittest.TestCase):
         self.auth, self.dest, self.pkg = auth, destination_service, package_service
         self.prog, self.res = progress_service, reservation_service
         auth.create_admin("Admin", "admin@va.cl", "admin-segura-1")
-        auth.register_client("Ana Pérez", "ana@correo.cl", "clave-segura-1")
+        auth.register_client("Ana Perez", "ana@correo.cl", "clave-segura-1")
         auth.register_client("Pedro Soto", "pedro@correo.cl", "clave-segura-2")
         self.admin = auth.authenticate("admin@va.cl", "admin-segura-1")
         self.ana = auth.authenticate("ana@correo.cl", "clave-segura-1")
@@ -33,7 +33,7 @@ class IntegrationBase(unittest.TestCase):
         self.tmp.cleanup()
 
     def prepare_offer(self, slots=3, offset=30):
-        """El administrador prepara destinos, un paquete de 3 etapas y una salida."""
+
         ids = [self.dest.create_destination(self.admin, n, "d", "a", c).id
                for n, c in (("Santiago", 100000), ("Buenos Aires", 150000), ("Mendoza", 180000))]
         package = self.pkg.create_package(self.admin, "Cono Sur", ids)
@@ -48,10 +48,10 @@ class FullFlowTest(IntegrationBase):
     def test_complete_journey_and_restart(self):
         ids, package, departure = self.prepare_offer()
         self.assertEqual(package.calculate_total_cost(), 430000)
-        self.assertEqual(departure.price_per_traveler, 430000)  # RF-06: precio = costo total
+        self.assertEqual(departure.price_per_traveler, 430000)
 
-        reservation = self.res.reserve(self.ana, departure.id, [("Ana Pérez", "11.111.111-1"),
-                                                                ("Luis Pérez", "22.222.222-2")])
+        reservation = self.res.reserve(self.ana, departure.id, [("Ana Perez", "11.111.111-1"),
+                                                                ("Luis Perez", "22.222.222-2")])
         self.assertEqual(reservation.total_paid, 860000)
 
         detail = self.res.get_reservation_detail(self.ana, reservation.id)
@@ -64,13 +64,13 @@ class FullFlowTest(IntegrationBase):
         self.prog.register_progress(self.admin, reservation.id, passenger_id, ids[0], "completed")
         self.prog.register_progress(self.admin, reservation.id, passenger_id, ids[1], "in_progress", day(0))
 
-        # el cliente consulta el avance de su propia reserva
+
         mine = self.res.get_reservation_detail(self.ana, reservation.id).passengers[0]
         self.assertEqual(mine.trip_status, "traveling")
         self.assertEqual([s.status for s in mine.stages], ["completed", "in_progress", "pending"])
         self.assertEqual(mine.stages[0].registered_by_name, "Admin")
 
-        # reinicio: se descartan los módulos y se vuelve a leer desde la base de datos
+
         for name in [m for m in sys.modules if m.startswith(("services", "persistence", "domain"))]:
             del sys.modules[name]
         from services import auth as fresh_auth
@@ -83,13 +83,13 @@ class FullFlowTest(IntegrationBase):
 
 
 class SlotsTest(IntegrationBase):
-    def test_three_slots_scenario(self):  # Ana 2 -> ok, Pedro 2 -> rechazo, luego 1 -> ok
+    def test_three_slots_scenario(self):
         _, _, departure = self.prepare_offer(slots=3)
         self.res.reserve(self.ana, departure.id, self.passengers(2))
         with self.assertRaises(ValueError):
             self.res.reserve(self.pedro, departure.id, self.passengers(2, start=5))
         offer = self.pkg.list_offers(self.ana)[0]
-        self.assertEqual(offer.available_slots, 1)           # el rechazo no cambia los cupos
+        self.assertEqual(offer.available_slots, 1)
         self.assertEqual(self.res.list_my_reservations(self.pedro), [])
         self.res.reserve(self.pedro, departure.id, self.passengers(1, start=5))
         offer = self.pkg.list_offers(self.ana)[0]
@@ -112,7 +112,7 @@ class SlotsTest(IntegrationBase):
         self.assertEqual(self.pkg.list_offers(self.ana)[0].available_slots, 3)
         with self.assertRaises(ValueError):
             self.res.cancel_reservation(self.ana, reservation.id)
-        self.assertEqual(self.pkg.list_offers(self.ana)[0].available_slots, 3)  # no se devuelve dos veces
+        self.assertEqual(self.pkg.list_offers(self.ana)[0].available_slots, 3)
         self.assertEqual(self.res.list_my_reservations(self.ana)[0].status, "cancelled")
 
     def test_failed_reservation_rolls_back_everything(self):
@@ -124,7 +124,7 @@ class SlotsTest(IntegrationBase):
         reservation = Reservation(self.ana["id"], departure.id, day(0), 2, 430000, 860000)
         for p in self.passengers(2):
             reservation.add_passenger(Passenger(None, *p))
-        with self.assertRaises(DatabaseError):  # etapa inexistente: viola la clave foránea
+        with self.assertRaises(DatabaseError):
             ReservationDAO.create(reservation, [999])
         self.assertEqual(self.pkg.list_offers(self.ana)[0].available_slots, 3)
         self.assertEqual(self.res.list_my_reservations(self.ana), [])
@@ -132,15 +132,15 @@ class SlotsTest(IntegrationBase):
     def test_reservation_validations(self):
         _, _, departure = self.prepare_offer()
         with self.assertRaises(ValueError):
-            self.res.reserve(self.ana, departure.id, [])                      # sin pasajeros
+            self.res.reserve(self.ana, departure.id, [])
         with self.assertRaises(ValueError):
-            self.res.reserve(self.ana, 999, self.passengers(1))               # salida inexistente
+            self.res.reserve(self.ana, 999, self.passengers(1))
         with self.assertRaises(ValueError):
-            self.res.reserve(self.ana, departure.id, [("A", "123")])          # datos inválidos
-        with self.assertRaises(ValueError):                                   # documento repetido
+            self.res.reserve(self.ana, departure.id, [("A", "123")])
+        with self.assertRaises(ValueError):
             self.res.reserve(self.ana, departure.id, [("Uno Dos", "55555555"), ("Tres Cuatro", "55555555")])
         self.res.reserve(self.ana, departure.id, [("Uno Dos", "55555555")])
-        with self.assertRaises(ValueError):                                   # ya reservado en la salida
+        with self.assertRaises(ValueError):
             self.res.reserve(self.pedro, departure.id, [("Uno Dos", "55555555")])
         self.assertEqual(self.pkg.list_offers(self.ana)[0].available_slots, 2)
 
@@ -182,16 +182,16 @@ class PermissionsTest(IntegrationBase):
         self.assertIsNone(self.auth.authenticate("ana@correo.cl", ""))
         for _ in range(self.auth.MAX_FAILED_ATTEMPTS - 1):
             self.auth.authenticate("ana@correo.cl", "incorrecta-1")
-        with self.assertRaises(PermissionError):  # ahora está bloqueada, incluso con la clave correcta
+        with self.assertRaises(PermissionError):
             self.auth.authenticate("ana@correo.cl", "clave-segura-1")
         self.auth.reset_login_attempts()
         self.assertIsNotNone(self.auth.authenticate("ana@correo.cl", "clave-segura-1"))
 
-    def test_sql_injection_attempts_do_not_alter_queries(self):  # RNF-06
+    def test_sql_injection_attempts_do_not_alter_queries(self):
         attack = "' OR 1=1 --"
         self.assertIsNone(self.auth.authenticate(attack, "clave-segura-1"))
         self.assertIsNone(self.auth.authenticate("ana@correo.cl' OR '1'='1", attack))
-        created = self.dest.create_destination(self.admin, attack, "d", "a", 10)  # se guarda como texto
+        created = self.dest.create_destination(self.admin, attack, "d", "a", 10)
         self.assertEqual(self.dest.get_destination(self.admin, created.id).name, attack)
         self.assertEqual(len(self.dest.list_destinations(self.admin)), 1)
 
@@ -203,7 +203,7 @@ class PermissionsTest(IntegrationBase):
 
 
 class PackageRulesTest(IntegrationBase):
-    def test_package_validations(self):  # RF-05
+    def test_package_validations(self):
         a = self.dest.create_destination(self.admin, "A", "d", "a", 100).id
         b = self.dest.create_destination(self.admin, "B", "d", "a", 200).id
         c = self.dest.create_destination(self.admin, "C", "d", "a", 300).id
@@ -215,15 +215,15 @@ class PackageRulesTest(IntegrationBase):
         package = self.pkg.create_package(self.admin, "Ok", [b, a])
         self.assertEqual([d.name for d in self.pkg.get_package(self.admin, package.id).destinations], ["B", "A"])
         with self.assertRaises(ValueError):
-            self.pkg.create_package(self.admin, "ok", [a, b])  # nombre repetido
+            self.pkg.create_package(self.admin, "ok", [a, b])
 
-    def test_departure_validations(self):  # RF-17
+    def test_departure_validations(self):
         _, package, _ = self.prepare_offer()
         for args in ((day(40), day(35), 5), (day(-5), day(5), 5), (day(40), day(45), 0), ("2026-13-01", day(45), 5)):
             with self.assertRaises(ValueError):
                 self.pkg.schedule_departure(self.admin, package.id, *args)
 
-    def test_package_with_reservations_cannot_change(self):  # RF-07
+    def test_package_with_reservations_cannot_change(self):
         ids, package, departure = self.prepare_offer()
         free = self.pkg.create_package(self.admin, "Libre", ids[:2])
         self.pkg.update_package(self.admin, free.id, "Libre 2", [ids[2], ids[0]])
@@ -234,17 +234,17 @@ class PackageRulesTest(IntegrationBase):
         with self.assertRaises(ValueError):
             self.pkg.delete_package(self.admin, package.id)
 
-    def test_retired_destination_keeps_history(self):  # RF-03
+    def test_retired_destination_keeps_history(self):
         ids, package, departure = self.prepare_offer()
         self.res.reserve(self.ana, departure.id, self.passengers(1))
         self.dest.retire_destination(self.admin, ids[0])
-        self.assertEqual(self.pkg.list_offers(self.ana)[0].itinerary, "Santiago → Buenos Aires → Mendoza")
+        self.assertEqual(self.pkg.list_offers(self.ana)[0].itinerary, "Santiago -> Buenos Aires -> Mendoza")
         detail = self.res.get_reservation_detail(self.ana, self.res.list_my_reservations(self.ana)[0].id)
         self.assertEqual(len(detail.passengers[0].stages), 3)
 
 
 class ProgressRulesTest(IntegrationBase):
-    def test_progress_rules_and_report(self):  # RF-13, RF-14, RF-16
+    def test_progress_rules_and_report(self):
         ids, package, departure = self.prepare_offer(slots=6)
         r1 = self.res.reserve(self.ana, departure.id, self.passengers(2))
         r2 = self.res.reserve(self.pedro, departure.id, self.passengers(1, start=4))
@@ -254,9 +254,9 @@ class ProgressRulesTest(IntegrationBase):
         rows, counts = self.prog.passengers_report(self.admin, package.id)
         self.assertEqual(counts, {"pending": 3, "traveling": 0, "finished": 0})
 
-        for destination in ids:                                   # p1 completa las 3 etapas
+        for destination in ids:
             self.prog.register_progress(self.admin, r1.id, p1, destination, "completed", day(0))
-        self.prog.register_progress(self.admin, r1.id, p2, ids[0], "in_progress")   # p2 viajando
+        self.prog.register_progress(self.admin, r1.id, p2, ids[0], "in_progress")
 
         rows, counts = self.prog.passengers_report(self.admin, package.id)
         self.assertEqual(counts, {"pending": 1, "traveling": 1, "finished": 1})
@@ -265,15 +265,15 @@ class ProgressRulesTest(IntegrationBase):
         self.assertEqual(self.prog.passengers_report(self.admin, date_from=day(100))[0], [])
         self.assertEqual(len(self.prog.passengers_report(self.admin, date_from=day(29), date_to=day(31))[0]), 3)
 
-        with self.assertRaises(ValueError):                       # no se retrocede una etapa completada
+        with self.assertRaises(ValueError):
             self.prog.register_progress(self.admin, r1.id, p1, ids[0], "in_progress")
-        with self.assertRaises(ValueError):                       # fecha futura
+        with self.assertRaises(ValueError):
             self.prog.register_progress(self.admin, r1.id, p2, ids[1], "completed", day(3))
-        with self.assertRaises(ValueError):                       # pasajero de otra reserva
+        with self.assertRaises(ValueError):
             self.prog.register_progress(self.admin, r1.id, p3, ids[0], "completed")
-        with self.assertRaises(ValueError):                       # etapa que no es del viaje
+        with self.assertRaises(ValueError):
             self.prog.register_progress(self.admin, r1.id, p2, 999, "completed")
-        with self.assertRaises(ValueError):                       # estado no permitido
+        with self.assertRaises(ValueError):
             self.prog.register_progress(self.admin, r1.id, p2, ids[1], "pending")
         for bad in (dict(date_from="31-12-2026"), dict(date_from=day(5), date_to=day(1)), dict(status="x"),
                     dict(package_id=999)):

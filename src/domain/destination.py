@@ -5,7 +5,7 @@ class Destination:
     def __init__(self, name, description, activities, base_cost, id=None, active=True):
         self.id = id
         self.name = self.validate_text(name, "El nombre", 80)
-        self.description = self.validate_text(description, "La descripción", 500)
+        self.description = self.validate_text(description, "La descripcion", 500)
         self.activities = self.validate_text(activities, "Las actividades", 500)
         self.base_cost = self.validate_cost(base_cost)
         self.active = bool(active)
@@ -16,9 +16,9 @@ class Destination:
             raise TypeError(f"{label} debe ser texto.")
         value = value.strip()
         if not value:
-            raise ValueError(f"{label} no puede estar vacío.")
+            raise ValueError(f"{label} no puede estar vacio.")
         if len(value) > max_length:
-            raise ValueError(f"{label} admite como máximo {max_length} caracteres.")
+            raise ValueError(f"{label} admite como maximo {max_length} caracteres.")
         return value
 
     @staticmethod
@@ -26,17 +26,17 @@ class Destination:
         try:
             cost = float(value)
         except (TypeError, ValueError):
-            raise ValueError("El costo base debe ser un número.")
+            raise ValueError("El costo base debe ser un numero.")
         if not math.isfinite(cost):
-            raise ValueError("El costo base debe ser un número válido.")
+            raise ValueError("El costo base debe ser un numero valido.")
         if cost < 0:
             raise ValueError("El costo base no puede ser negativo.")
         return cost
 
     def retire(self):
-        """RF-03: el destino deja de ofrecerse para nuevos paquetes; el historial se conserva."""
+
         if not self.active:
-            raise ValueError("El destino ya está retirado.")
+            raise ValueError("El destino ya esta retirado.")
         self.active = False
 
     def __str__(self):

@@ -57,7 +57,7 @@ class PackageDAO(BaseDAO):
 
     @classmethod
     def insert(cls, package):
-        """Guarda el paquete y su itinerario en una sola transacción (RF-05)."""
+
         with cls.transaction() as tx:
             package.id = tx.execute("INSERT INTO packages (name) VALUES (?)", (package.name,)).lastrowid
             cls._insert_itinerary(tx, package)
@@ -65,7 +65,7 @@ class PackageDAO(BaseDAO):
 
     @classmethod
     def update(cls, package):
-        """Renombra y reemplaza el itinerario, solo si el paquete no tiene reservas (RF-07)."""
+
         with cls.transaction() as tx:
             if tx.query(_HAS_RESERVATIONS, (package.id,))[0][0] > 0:
                 raise ValueError("No se puede modificar: el paquete tiene reservas.")
@@ -76,7 +76,7 @@ class PackageDAO(BaseDAO):
 
     @classmethod
     def delete_with_departures(cls, package_id):
-        """Elimina paquete, itinerario y salidas, solo si no tiene reservas (RF-07)."""
+
         with cls.transaction() as tx:
             if tx.query(_HAS_RESERVATIONS, (package_id,))[0][0] > 0:
                 raise ValueError("No se puede eliminar: el paquete tiene reservas.")

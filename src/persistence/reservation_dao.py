@@ -32,11 +32,11 @@ class ReservationDAO(BaseDAO):
 
     @classmethod
     def create(cls, reservation, destination_ids):
-        """RF-11: descuenta cupos, guarda la reserva, sus pasajeros y las etapas 'pendiente'.
 
-        Todo ocurre en una transacción: si algo falla, los cupos no cambian. El descuento es una
-        sola sentencia condicional, de modo que dos solicitudes simultáneas no sobrevenden la salida.
-        """
+
+
+
+
         with cls.transaction() as tx:
             updated = tx.execute("UPDATE package_departures SET available_slots = available_slots - ? "
                                  "WHERE id = ? AND available_slots >= ?",
@@ -61,17 +61,17 @@ class ReservationDAO(BaseDAO):
 
     @classmethod
     def cancel(cls, reservation_id):
-        """RF-15: cancela y devuelve los cupos a la salida en la misma transacción."""
+
         with cls.transaction() as tx:
             rows = tx.query("SELECT departure_id, travelers FROM reservations "
                             "WHERE id = ? AND status = 'confirmed'", (reservation_id,))
             if not rows:
-                raise ValueError("La reserva no existe o ya está cancelada.")
+                raise ValueError("La reserva no existe o ya esta cancelada.")
             departure_id, travelers = rows[0]
             changed = tx.execute("UPDATE reservations SET status = 'cancelled' "
                                  "WHERE id = ? AND status = 'confirmed'", (reservation_id,))
             if changed.rowcount != 1:
-                raise ValueError("La reserva ya está cancelada.")
+                raise ValueError("La reserva ya esta cancelada.")
             tx.execute("UPDATE package_departures SET available_slots = available_slots + ? WHERE id = ?",
                        (travelers, departure_id))
 
@@ -82,7 +82,7 @@ class ReservationDAO(BaseDAO):
 
     @classmethod
     def list_rows(cls, user_id=None):
-        """RF-12: con user_id devuelve solo las reservas de ese cliente; sin él, todas (administrador)."""
+
         sql, params = _ROW_SELECT, ()
         if user_id is not None:
             sql, params = sql + " WHERE r.user_id = ?", (user_id,)
@@ -98,7 +98,7 @@ class ReservationDAO(BaseDAO):
 
     @classmethod
     def document_booked(cls, departure_id, document_number):
-        """¿Ya hay una reserva confirmada de ese documento en la misma salida?"""
+
         sql = ("SELECT COUNT(*) FROM passengers ps JOIN reservations r ON r.id = ps.reservation_id "
                "WHERE r.departure_id = ? AND r.status = 'confirmed' AND ps.document_number = ?")
         return cls._query(sql, (departure_id, document_number), "validar el pasajero")[0][0] > 0

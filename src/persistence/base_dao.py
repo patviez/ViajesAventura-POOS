@@ -3,10 +3,10 @@ from contextlib import contextmanager
 from persistence.connection import DB_ERRORS, open_connection, placeholder
 
 class DatabaseError(Exception):
-    """Error de acceso a datos con mensaje apto para el usuario."""
+    pass
 
 class _Transaction:
-    """Operaciones de una transacción abierta: todo se confirma o todo se revierte."""
+
 
     def __init__(self, connection):
         self.cursor = connection.cursor()
@@ -31,12 +31,12 @@ class BaseDAO(ABC):
     @staticmethod
     @abstractmethod
     def _convert(row):
-        """Convierte una fila de la BD en la entidad de dominio."""
+        pass
 
     @staticmethod
     @contextmanager
     def transaction():
-        """Agrupa varias escrituras en una sola transacción (cupos + reserva + pasajeros)."""
+
         connection = None
         try:
             try:

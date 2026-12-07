@@ -1,5 +1,5 @@
 class PassengerProgress:
-    """Avance de un pasajero en una etapa (destino) de su viaje (RF-13, RF-14)."""
+
     STATUSES = ("pending", "in_progress", "completed")
 
     def __init__(self, passenger_id, destination_id, status="pending",
@@ -11,7 +11,7 @@ class PassengerProgress:
         self.destination_id = destination_id
         self.status = status
         self.registered_date = registered_date
-        self.registered_by = registered_by  # id del administrador responsable
+        self.registered_by = registered_by
 
     @staticmethod
     def _require_date(date):

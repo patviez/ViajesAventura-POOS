@@ -3,18 +3,18 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from persistence.base_dao import DatabaseError  # noqa: E402
-from persistence.create_db import create_tables  # noqa: E402
-from persistence.destination_dao import DestinationDAO  # noqa: E402
-from persistence.connection import get_engine  # noqa: E402
-from seed import seed_initial_data  # noqa: E402
-from services import destination_service as service  # noqa: E402
-from services.auth import authenticate  # noqa: E402
+from persistence.base_dao import DatabaseError
+from persistence.create_db import create_tables
+from persistence.destination_dao import DestinationDAO
+from persistence.connection import get_engine
+from seed import seed_initial_data
+from services import destination_service as service
+from services.auth import authenticate
 
 DEMO = [
-    ("Santiago", "Capital de Chile con cerros y museos", "City tour, Cerro San Cristóbal", 120000),
+    ("Santiago", "Capital de Chile con cerros y museos", "City tour, Cerro San Cristobal", 120000),
     ("Buenos Aires", "Capital cultural de Argentina", "Tango, barrio de Recoleta", 150000),
-    ("Mendoza", "Región vitivinícola al pie de los Andes", "Cata de vinos, rafting", 180000),
+    ("Mendoza", "Region vitivinicola al pie de los Andes", "Cata de vinos, rafting", 180000),
 ]
 
 
@@ -28,7 +28,7 @@ def expect_error(label, action):
     except (ValueError, TypeError, PermissionError, DatabaseError) as error:
         print(f"[OK] {label}: {error}")
     else:
-        print(f"[FALLO] {label}: debió rechazarse")
+        print(f"[FALLO] {label}: debio rechazarse")
 
 
 def login():
@@ -36,7 +36,7 @@ def login():
     load_dotenv()
     session = authenticate(os.getenv("ADMIN_EMAIL", ""), os.getenv("ADMIN_PASSWORD", ""))
     if session is None:
-        raise SystemExit("No se pudo iniciar sesión como administrador. Revise ADMIN_EMAIL y "
+        raise SystemExit("No se pudo iniciar sesion como administrador. Revise ADMIN_EMAIL y "
                          "ADMIN_PASSWORD en el .env.")
     return session
 
@@ -60,7 +60,7 @@ def main():
         show(session)
         return
 
-    for name, *_ in DEMO:  # deja el escenario limpio si ya se ejecutó antes
+    for name, *_ in DEMO:
         old = DestinationDAO.find_by_name(name)
         if old is not None and not DestinationDAO.is_in_package(old.id):
             DestinationDAO.delete(old.id)
@@ -80,9 +80,9 @@ def main():
     print(f"Modificado: {updated}")
 
     step("4. Validaciones y errores")
-    expect_error("nombre vacío", lambda: service.create_destination(session, "  ", "d", "a", 10))
+    expect_error("nombre vacio", lambda: service.create_destination(session, "  ", "d", "a", 10))
     expect_error("costo negativo", lambda: service.create_destination(session, "X", "d", "a", -5))
-    expect_error("costo no numérico", lambda: service.create_destination(session, "X", "d", "a", "abc"))
+    expect_error("costo no numerico", lambda: service.create_destination(session, "X", "d", "a", "abc"))
     expect_error("nombre duplicado", lambda: service.create_destination(session, "santiago", "d", "a", 10))
     expect_error("ID inexistente", lambda: service.update_destination(session, 9999, "X", "d", "a", 1))
     client = {"id": 0, "role": "client", "full_name": "Cliente"}

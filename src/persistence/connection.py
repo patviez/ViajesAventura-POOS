@@ -21,7 +21,7 @@ def open_connection():
 
     if engine == "sqlite":
         connection = sqlite3.connect(os.getenv("DB_NAME", "viajes_aventura.db"))
-        connection.execute("PRAGMA foreign_keys = ON")  # SQLite lo trae apagado
+        connection.execute("PRAGMA foreign_keys = ON")
         return connection
 
     if engine == "mysql":

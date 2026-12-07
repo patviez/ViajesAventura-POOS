@@ -5,7 +5,7 @@ SQL_DIR = os.path.join(os.path.dirname(__file__), "sql")
 
 
 def _load_statements(engine):
-    """Lee el script del motor activo (src/persistence/sql/schema_<motor>.sql)."""
+
     path = os.path.join(SQL_DIR, f"schema_{engine}.sql")
     with open(path, encoding="utf-8") as file:
         script = file.read()

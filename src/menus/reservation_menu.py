@@ -6,7 +6,7 @@ from services import package_service, progress_service, reservation_service
 
 
 def make_reservation(session):
-    """RF-11: el cliente elige una salida e identifica a cada pasajero."""
+
     offers = [o for o in package_service.list_offers(session) if o.is_available]
     if not offers:
         print("\nNo hay salidas con cupos disponibles.")
@@ -17,9 +17,9 @@ def make_reservation(session):
     departure_id = ask("\nID de la salida que desea reservar: ", positive_int)
     chosen = next((o for o in offers if o.departure_id == departure_id), None)
     if chosen is None:
-        print("Esa salida no está disponible.")
+        print("Esa salida no esta disponible.")
         return
-    travelers = ask(f"Número de viajeros (máximo {chosen.available_slots}): ", positive_int)
+    travelers = ask(f"Numero de viajeros (maximo {chosen.available_slots}): ", positive_int)
     if travelers > chosen.available_slots:
         print(f"Solo quedan {chosen.available_slots} cupos en esa salida.")
         return
@@ -34,7 +34,7 @@ def make_reservation(session):
     total = chosen.price_per_traveler * travelers
     print(f"\nResumen: {chosen.package_name} | {chosen.start_date} a {chosen.end_date} | "
           f"{travelers} viajero(s) x {money(chosen.price_per_traveler)} = {money(total)}")
-    if not confirm("¿Confirmar la reserva?"):
+    if not confirm("Confirmar la reserva?"):
         print("Reserva cancelada; no se descontaron cupos.")
         return
     reservation = reservation_service.reserve(session, departure_id, passengers)
@@ -42,10 +42,10 @@ def make_reservation(session):
 
 
 def show_history(session):
-    """RF-12: el cliente ve solo sus reservas y puede abrir el detalle con el avance de su viaje."""
+
     rows = reservation_service.list_my_reservations(session)
     if not rows:
-        print("\nAún no tiene reservas.")
+        print("\nAun no tiene reservas.")
         return
     print("\nSu historial de reservas:")
     for row in rows:
@@ -56,7 +56,7 @@ def show_history(session):
 
 
 def cancel_reservation(session):
-    """RF-15."""
+
     rows = [r for r in reservation_service.list_my_reservations(session) if r.status == "confirmed"]
     if not rows:
         print("\nNo tiene reservas confirmadas.")
@@ -64,15 +64,15 @@ def cancel_reservation(session):
     for row in rows:
         print(row.describe())
     reservation_id = ask("\nID de la reserva a cancelar: ", positive_int)
-    if not confirm("¿Cancelar la reserva? Los cupos volverán a la salida"):
-        print("Operación cancelada.")
+    if not confirm("Cancelar la reserva? Los cupos volveran a la salida"):
+        print("Operacion cancelada.")
         return
     reservation_service.cancel_reservation(session, reservation_id)
     print("Reserva cancelada.")
 
 
 def list_reservations(session):
-    """Administrador: todas las reservas."""
+
     rows = reservation_service.list_all_reservations(session)
     if not rows:
         print("\nNo hay reservas registradas.")
@@ -90,13 +90,13 @@ def _print_detail(detail):
 
 
 def show_progress(session):
-    """RF-14: administrador consulta el avance de una reserva."""
+
     reservation_id = ask("ID de la reserva: ", positive_int)
     _print_detail(reservation_service.get_reservation_detail(session, reservation_id))
 
 
 def register_progress(session):
-    """RF-13."""
+
     reservation_id = ask("ID de la reserva: ", positive_int)
     detail = reservation_service.get_reservation_detail(session, reservation_id)
     _print_detail(detail)
@@ -119,14 +119,14 @@ def _bad():
 
 
 def passengers_report(session):
-    """RF-16: pasajeros por paquete, período y estado."""
+
     packages = package_service.list_packages(session)
     for package in packages:
         print(f"  [Paquete {package.id}] {package.name}")
     raw = input("ID del paquete (Enter = todos): ").strip()
     package_id = positive_int(raw) if raw else None
-    raw_from = input("Salidas desde (AAAA-MM-DD, Enter = sin límite): ").strip()
-    raw_to = input("Salidas hasta (AAAA-MM-DD, Enter = sin límite): ").strip()
+    raw_from = input("Salidas desde (AAAA-MM-DD, Enter = sin limite): ").strip()
+    raw_to = input("Salidas hasta (AAAA-MM-DD, Enter = sin limite): ").strip()
     raw_status = input("Estado: 1) Pendiente  2) Viajando  3) Finalizado  (Enter = todos): ").strip()
     status = {"": None, "1": "pending", "2": "traveling", "3": "finished"}.get(raw_status, "?")
     rows, counts = progress_service.passengers_report(session, package_id, raw_from or None,

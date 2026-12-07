@@ -7,19 +7,19 @@ from services import destination_service as service
 def manage_destinations(session):
     actions = {"1": _register, "2": _list, "3": _modify, "4": _delete, "5": _retire}
     while True:
-        print("\n--- Gestión de destinos ---")
+        print("\n--- Gestion de destinos ---")
         print("1. Registrar destino")
         print("2. Listar destinos")
         print("3. Modificar destino")
         print("4. Eliminar destino (solo si nunca fue usado)")
         print("5. Retirar destino (deja de ofrecerse)")
         print("0. Volver")
-        option = input("Opción: ").strip()
+        option = input("Opcion: ").strip()
 
         if option == "0":
             return
         if option not in actions:
-            print("Opción no válida.")
+            print("Opcion no valida.")
             continue
         try:
             actions[option](session)
@@ -29,7 +29,7 @@ def manage_destinations(session):
 
 def _register(session):
     name = ask("Nombre: ", lambda v: Destination.validate_text(v, "El nombre", 80))
-    description = ask("Descripción: ", lambda v: Destination.validate_text(v, "La descripción", 500))
+    description = ask("Descripcion: ", lambda v: Destination.validate_text(v, "La descripcion", 500))
     activities = ask("Actividades: ", lambda v: Destination.validate_text(v, "Las actividades", 500))
     cost = ask("Costo base: ", Destination.validate_cost)
     created = service.create_destination(session, name, description, activities, cost)
@@ -47,9 +47,9 @@ def _list(session):
 def _modify(session):
     destination_id = ask("ID del destino: ", positive_int)
     current = service.get_destination(session, destination_id)
-    print("(Deje vacío para mantener el valor actual)")
+    print("(Deje vacio para mantener el valor actual)")
     name = input(f"Nombre [{current.name}]: ").strip() or current.name
-    description = input(f"Descripción [{current.description}]: ").strip() or current.description
+    description = input(f"Descripcion [{current.description}]: ").strip() or current.description
     activities = input(f"Actividades [{current.activities}]: ").strip() or current.activities
     cost = input(f"Costo base [{current.base_cost:g}]: ").strip() or current.base_cost
     service.update_destination(session, destination_id, name, description, activities, cost)
@@ -59,8 +59,8 @@ def _modify(session):
 def _delete(session):
     destination_id = ask("ID del destino a eliminar: ", positive_int)
     current = service.get_destination(session, destination_id)
-    if not confirm(f"¿Eliminar definitivamente '{current.name}'?"):
-        print("Operación cancelada.")
+    if not confirm(f"Eliminar definitivamente '{current.name}'?"):
+        print("Operacion cancelada.")
         return
     service.delete_destination(session, destination_id)
     print("Destino eliminado.")
@@ -69,8 +69,8 @@ def _delete(session):
 def _retire(session):
     destination_id = ask("ID del destino a retirar: ", positive_int)
     current = service.get_destination(session, destination_id)
-    if not confirm(f"¿Retirar '{current.name}'? Dejará de ofrecerse en nuevos paquetes"):
-        print("Operación cancelada.")
+    if not confirm(f"Retirar '{current.name}'? Dejara de ofrecerse en nuevos paquetes"):
+        print("Operacion cancelada.")
         return
     service.retire_destination(session, destination_id)
-    print("Destino retirado. Los paquetes y viajes anteriores conservan su información.")
+    print("Destino retirado. Los paquetes y viajes anteriores conservan su informacion.")

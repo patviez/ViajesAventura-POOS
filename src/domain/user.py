@@ -28,15 +28,15 @@ class User:
             raise TypeError("El correo debe ser texto.")
         email = email.strip().lower()
         if len(email) > 120 or not cls._EMAIL.match(email):
-            raise ValueError("El correo no tiene un formato válido.")
+            raise ValueError("El correo no tiene un formato valido.")
         return email
 
     @classmethod
     def validate_password(cls, password):
         if not isinstance(password, str):
-            raise TypeError("La contraseña debe ser texto.")
+            raise TypeError("La contrasena debe ser texto.")
         if len(password) < cls.MIN_PASSWORD:
-            raise ValueError(f"La contraseña debe tener al menos {cls.MIN_PASSWORD} caracteres.")
+            raise ValueError(f"La contrasena debe tener al menos {cls.MIN_PASSWORD} caracteres.")
         return password
 
     @classmethod

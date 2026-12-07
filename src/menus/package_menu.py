@@ -9,20 +9,20 @@ from services import destination_service, package_service
 def manage_packages(session):
     actions = {"1": _create, "2": _list, "3": _modify, "4": _delete, "5": _schedule}
     while True:
-        print("\n--- Gestión de paquetes ---")
+        print("\n--- Gestion de paquetes ---")
         print("1. Crear paquete")
         print("2. Listar paquetes (itinerario, costo y salidas)")
         print("3. Modificar paquete (solo sin reservas)")
         print("4. Eliminar paquete (solo sin reservas)")
         print("5. Programar salida de un paquete")
         print("0. Volver")
-        option = input("Opción: ").strip()
+        option = input("Opcion: ").strip()
         if option == "0":
             return
         if option in actions:
             run_safely(actions[option], session)
         else:
-            print("Opción no válida.")
+            print("Opcion no valida.")
 
 
 def _show_active_destinations(session):
@@ -37,7 +37,7 @@ def _show_active_destinations(session):
 def _create(session):
     _show_active_destinations(session)
     name = ask("Nombre del paquete: ", Package.validate_name)
-    ids = ask("IDs de los destinos en orden de visita, separados por coma (mínimo 2): ", parse_id_list)
+    ids = ask("IDs de los destinos en orden de visita, separados por coma (minimo 2): ", parse_id_list)
     package = package_service.create_package(session, name, ids)
     print(f"Paquete {package.id} creado. Costo total: {money(package.calculate_total_cost())}.")
 
@@ -47,7 +47,7 @@ def _list(session):
     if not packages:
         print("No hay paquetes registrados.")
     for package in packages:
-        route = " → ".join(d.name + ("" if d.active else " (retirado)") for d in package.destinations)
+        route = " -> ".join(d.name + ("" if d.active else " (retirado)") for d in package.destinations)
         print(f"\n[Paquete {package.id}] {package.name} | {route} | costo total {money(package.calculate_total_cost())}")
         for departure in package_service.list_departures(session, package.id):
             print(f"    Salida {departure.id}: {departure.start_date} a {departure.end_date} | "
@@ -58,10 +58,10 @@ def _list(session):
 def _modify(session):
     package_id = ask("ID del paquete: ", positive_int)
     current = package_service.get_package(session, package_id)
-    print("(Deje vacío para mantener el valor actual)")
+    print("(Deje vacio para mantener el valor actual)")
     name = input(f"Nombre [{current.name}]: ").strip() or current.name
     _show_active_destinations(session)
-    raw = input("Nuevos IDs de destinos en orden (vacío = mantener itinerario): ").strip()
+    raw = input("Nuevos IDs de destinos en orden (vacio = mantener itinerario): ").strip()
     ids = parse_id_list(raw) if raw else None
     package_service.update_package(session, package_id, name, ids)
     print("Paquete modificado.")
@@ -70,8 +70,8 @@ def _modify(session):
 def _delete(session):
     package_id = ask("ID del paquete a eliminar: ", positive_int)
     current = package_service.get_package(session, package_id)
-    if not confirm(f"¿Eliminar '{current.name}' y sus salidas?"):
-        print("Operación cancelada.")
+    if not confirm(f"Eliminar '{current.name}' y sus salidas?"):
+        print("Operacion cancelada.")
         return
     package_service.delete_package(session, package_id)
     print("Paquete eliminado.")

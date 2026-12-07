@@ -1,4 +1,4 @@
-"""Modelos de lectura: filas que combinan varias tablas para mostrarlas al usuario."""
+
 from dataclasses import dataclass, field
 
 STATUS_ES = {"confirmed": "Confirmada", "cancelled": "Cancelada",
@@ -12,7 +12,7 @@ def money(value):
 
 @dataclass
 class OfferRow:
-    """Una salida programada con su paquete (RF-08)."""
+
     departure_id: int
     package_id: int
     package_name: str
@@ -95,10 +95,10 @@ class PassengerDetail:
     full_name: str
     document_number: str
     trip_status: str
-    stages: list = field(default_factory=list)  # lista de ProgressRow
+    stages: list = field(default_factory=list)
 
 
 @dataclass
 class ReservationDetail:
     reservation: ReservationRow
-    passengers: list = field(default_factory=list)  # lista de PassengerDetail
+    passengers: list = field(default_factory=list)

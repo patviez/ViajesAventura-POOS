@@ -39,7 +39,7 @@ class SqliteBaseTest(unittest.TestCase):
     def test_password_is_stored_as_hash_and_login_works(self):
         from persistence.user_dao import UserDAO
         from services.auth import authenticate, register_client
-        register_client("Ana Pérez", "Ana@Correo.cl", "clave-segura-1")
+        register_client("Ana Perez", "Ana@Correo.cl", "clave-segura-1")
         stored = UserDAO.find_by_email("ana@correo.cl")
         self.assertNotEqual(stored.password_hash, "clave-segura-1")
         self.assertTrue(stored.password_hash.startswith("$2"))
@@ -50,7 +50,7 @@ class SqliteBaseTest(unittest.TestCase):
 
     def test_duplicate_email_is_rejected(self):
         from services.auth import register_client
-        register_client("Ana Pérez", "ana@correo.cl", "clave-segura-1")
+        register_client("Ana Perez", "ana@correo.cl", "clave-segura-1")
         with self.assertRaises(ValueError):
             register_client("Otra Ana", "ana@correo.cl", "clave-segura-2")
 
@@ -58,7 +58,7 @@ class SqliteBaseTest(unittest.TestCase):
         from persistence.destination_dao import DestinationDAO
         from services import destination_service as svc
         from services.auth import authenticate, create_admin, register_client
-        register_client("Ana Pérez", "ana@correo.cl", "clave-segura-1")
+        register_client("Ana Perez", "ana@correo.cl", "clave-segura-1")
         create_admin("Admin", "admin@va.cl", "admin-segura-1")
         client = authenticate("ana@correo.cl", "clave-segura-1")
         admin = authenticate("admin@va.cl", "admin-segura-1")
@@ -69,7 +69,7 @@ class SqliteBaseTest(unittest.TestCase):
         created = svc.create_destination(admin, "Atacama", "Desierto", "Trekking", 100)
         self.assertEqual(len(svc.list_destinations(admin)), 1)
 
-        # RF-03: un destino que está en un paquete no se puede eliminar
+
         DestinationDAO._write(
             "INSERT INTO packages (name) VALUES (?)", ("P1",), "crear paquete")
         DestinationDAO._write(
@@ -78,7 +78,7 @@ class SqliteBaseTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             svc.delete_destination(admin, created.id)
 
-        # RF-03: en su lugar se retira; el destino se conserva y queda inactivo
+
         svc.retire_destination(admin, created.id)
         retired = DestinationDAO.find_by_id(created.id)
         self.assertFalse(retired.active)
