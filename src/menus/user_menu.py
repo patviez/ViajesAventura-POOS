@@ -1,5 +1,4 @@
 import getpass
-
 from domain.user import User
 from inputs import ask
 from services.auth import authenticate, register_client
@@ -8,7 +7,11 @@ from services.auth import authenticate, register_client
 def ask_login():
     email = input("Correo: ")
     password = getpass.getpass("Contraseña: ")
-    session = authenticate(email, password)
+    try:
+        session = authenticate(email, password)
+    except PermissionError as error:  # bloqueo temporal por intentos fallidos
+        print(error)
+        return None
     if session is None:
         print("Correo o contraseña incorrectos.")
     else:

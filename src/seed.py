@@ -1,5 +1,4 @@
 import os
-
 from domain.user import User
 from persistence.user_dao import UserDAO
 from services.auth import create_admin

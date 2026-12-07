@@ -1,7 +1,26 @@
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
 from persistence.connection import DB_ERRORS, open_connection, placeholder
 
 class DatabaseError(Exception):
+    """Error de acceso a datos con mensaje apto para el usuario."""
+
+class _Transaction:
+    """Operaciones de una transacción abierta: todo se confirma o todo se revierte."""
+
+    def __init__(self, connection):
+        self.cursor = connection.cursor()
+
+    def execute(self, sql, params=()):
+        try:
+            self.cursor.execute(BaseDAO._prepare(sql), params)
+        except DB_ERRORS as error:
+            raise DatabaseError(f"Error en la base de datos: {error}") from error
+        return self.cursor
+
+    def query(self, sql, params=()):
+        return self.execute(sql, params).fetchall()
+
 
 class BaseDAO(ABC):
 
@@ -12,6 +31,27 @@ class BaseDAO(ABC):
     @staticmethod
     @abstractmethod
     def _convert(row):
+        """Convierte una fila de la BD en la entidad de dominio."""
+
+    @staticmethod
+    @contextmanager
+    def transaction():
+        """Agrupa varias escrituras en una sola transacción (cupos + reserva + pasajeros)."""
+        connection = None
+        try:
+            try:
+                connection = open_connection()
+            except DB_ERRORS as error:
+                raise DatabaseError(f"No se pudo conectar a la base de datos: {error}") from error
+            yield _Transaction(connection)
+            connection.commit()
+        except BaseException:
+            if connection is not None:
+                connection.rollback()
+            raise
+        finally:
+            if connection is not None:
+                connection.close()
 
     @staticmethod
     def _prepare(sql):

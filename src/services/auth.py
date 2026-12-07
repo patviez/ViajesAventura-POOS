@@ -1,9 +1,32 @@
+import time
 import bcrypt
-
 from domain.user import User
 from persistence.user_dao import UserDAO
 
 MAX_PASSWORD_BYTES = 72  # limite de bcrypt
+MAX_FAILED_ATTEMPTS = 5
+LOCK_SECONDS = 60
+
+_failed_attempts = {}  # email normalizado -> (intentos fallidos, instante de desbloqueo)
+_dummy_hash = None
+
+
+def _get_dummy_hash():
+    global _dummy_hash
+    if _dummy_hash is None:
+        _dummy_hash = bcrypt.hashpw(b"contrasena-inexistente", bcrypt.gensalt())
+    return _dummy_hash
+
+
+def reset_login_attempts():
+    _failed_attempts.clear()
+
+
+def _register_failure(email):
+    count, _ = _failed_attempts.get(email, (0, 0))
+    count += 1
+    locked_until = time.monotonic() + LOCK_SECONDS if count >= MAX_FAILED_ATTEMPTS else 0
+    _failed_attempts[email] = (count, locked_until)
 
 
 def hash_password(password):
@@ -15,6 +38,7 @@ def hash_password(password):
 
 
 def authenticate(email, password):
+    """Devuelve la sesión o None. Tras varios fallos seguidos bloquea el correo por un minuto."""
     try:
         email = User.normalize_email(email)
     except (TypeError, ValueError):
@@ -25,9 +49,20 @@ def authenticate(email, password):
     if not 0 < len(data) <= MAX_PASSWORD_BYTES:
         return None
 
+    count, locked_until = _failed_attempts.get(email, (0, 0))
+    if locked_until > time.monotonic():
+        raise PermissionError("Demasiados intentos fallidos. Intente nuevamente en un minuto.")
+    if locked_until:  # el bloqueo ya venció
+        _failed_attempts.pop(email, None)
+
     user = UserDAO.find_by_email(email)
-    if user is None or not bcrypt.checkpw(data, user.password_hash.encode("utf-8")):
+    # Se compara siempre contra un hash, exista o no el usuario, para no revelar cuentas por tiempo.
+    stored = user.password_hash.encode("utf-8") if user is not None else _get_dummy_hash()
+    if not bcrypt.checkpw(data, stored) or user is None:
+        _register_failure(email)
         return None
+
+    _failed_attempts.pop(email, None)
     return {"id": user.id, "full_name": user.full_name, "role": user.role}
 
 

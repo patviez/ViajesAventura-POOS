@@ -1,40 +1,35 @@
-from datetime import date
-
-
 class Package:
+    """Paquete turístico: itinerario reutilizable (destinos en orden de visita).
+
+    Las fechas, los cupos y el precio viven en PackageDeparture (una salida concreta).
+    """
     MIN_DESTINATIONS = 2
 
-    def __init__(self, name, start_date, end_date, available_slots, id=None):
+    def __init__(self, name, id=None):
         self.id = id
-        self.name = self._validate_name(name)
-        self.start_date, self.end_date = self.validate_dates(start_date, end_date)
-        self.available_slots = self._validate_slots(available_slots)
-        self.destinations = []
+        self.name = self.validate_name(name)
+        self.destinations = []  # lista ordenada de Destination (orden de visita)
 
     @staticmethod
-    def _validate_name(name):
+    def validate_name(name):
         if not isinstance(name, str) or not name.strip():
             raise ValueError("El nombre del paquete no puede estar vacío.")
+        if len(name.strip()) > 80:
+            raise ValueError("El nombre del paquete admite como máximo 80 caracteres.")
         return name.strip()
 
-    @staticmethod
-    def _validate_slots(value):
-        if type(value) is not int or value < 0:
-            raise ValueError("Los cupos deben ser un número entero mayor o igual a 0.")
-        return value
+    def add_destination(self, destination):
+        """RF-05: solo se agregan destinos activos y sin repetir."""
+        if not destination.active:
+            raise ValueError("No se puede agregar un destino retirado a un paquete.")
+        if any(d.id == destination.id for d in self.destinations):
+            raise ValueError("El destino ya está en el paquete.")
+        self.destinations.append(destination)
 
-    @staticmethod
-    def validate_dates(start, end):
-        try:
-            start_d, end_d = date.fromisoformat(start), date.fromisoformat(end)
-        except (TypeError, ValueError):
-            raise ValueError("Las fechas deben tener el formato AAAA-MM-DD.")
-        if end_d < start_d:
-            raise ValueError("La fecha de fin no puede ser anterior a la de inicio.")
-        return start, end
+    def validate_itinerary(self):
+        if len(self.destinations) < self.MIN_DESTINATIONS:
+            raise ValueError(f"El paquete debe tener al menos {self.MIN_DESTINATIONS} destinos.")
 
     def calculate_total_cost(self):
+        """RF-06: suma de los costos base de sus destinos."""
         return sum(destination.base_cost for destination in self.destinations)
-
-    def is_available(self):
-        return self.available_slots > 0

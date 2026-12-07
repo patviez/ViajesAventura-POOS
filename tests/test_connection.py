@@ -1,8 +1,3 @@
-"""Prueba repetible del Hito 1: conexión a SQLite, esquema y flujo base.
-
-Ejecutar desde la raíz del proyecto:
-    python -m unittest discover -s tests -v
-"""
 import os
 import sqlite3
 import sys
@@ -29,7 +24,7 @@ class SqliteBaseTest(unittest.TestCase):
             "SELECT name FROM sqlite_master WHERE type = 'table'")}
         connection.close()
         expected = {"users", "destinations", "packages", "package_destinations",
-                    "reservations", "reservation_progress"}
+                    "package_departures", "reservations", "passengers", "passenger_progress"}
         self.assertTrue(expected.issubset(names))
 
     def test_foreign_keys_are_enforced(self):
@@ -37,9 +32,9 @@ class SqliteBaseTest(unittest.TestCase):
         from persistence.reservation_dao import ReservationDAO
         with self.assertRaises(DatabaseError):
             ReservationDAO._write(
-                "INSERT INTO reservations (user_id, package_id, reservation_date, "
-                "travelers, total_paid, status) VALUES (?, ?, ?, ?, ?, ?)",
-                (999, 999, "2026-01-01", 1, 100.0, "confirmed"), "insertar reserva")
+                "INSERT INTO reservations (user_id, departure_id, reservation_date, travelers, "
+                "price_per_traveler, total_paid, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (999, 999, "2026-01-01", 1, 100.0, 100.0, "confirmed"), "insertar reserva")
 
     def test_password_is_stored_as_hash_and_login_works(self):
         from persistence.user_dao import UserDAO
@@ -76,13 +71,19 @@ class SqliteBaseTest(unittest.TestCase):
 
         # RF-03: un destino que está en un paquete no se puede eliminar
         DestinationDAO._write(
-            "INSERT INTO packages (name, start_date, end_date, available_slots) "
-            "VALUES (?, ?, ?, ?)", ("P1", "2026-12-01", "2026-12-10", 5), "crear paquete")
+            "INSERT INTO packages (name) VALUES (?)", ("P1",), "crear paquete")
         DestinationDAO._write(
             "INSERT INTO package_destinations (package_id, destination_id, visit_order) "
             "VALUES (1, ?, 1)", (created.id,), "vincular destino")
         with self.assertRaises(ValueError):
             svc.delete_destination(admin, created.id)
+
+        # RF-03: en su lugar se retira; el destino se conserva y queda inactivo
+        svc.retire_destination(admin, created.id)
+        retired = DestinationDAO.find_by_id(created.id)
+        self.assertFalse(retired.active)
+        with self.assertRaises(ValueError):
+            svc.retire_destination(admin, created.id)
 
     def test_negative_cost_is_rejected(self):
         from domain.destination import Destination
