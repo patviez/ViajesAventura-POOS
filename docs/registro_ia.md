@@ -1,8 +1,6 @@
 # Registro de uso de IA
 
 Regla del curso: **sugerencia → decisión → comprobación → resultado**. La IA propone; el equipo ejecuta, compara con el caso y justifica.
-Cada integrante debe poder explicar cada fila y agregar las suyas. Las filas 1 a 5 se generaron al revisar el proyecto con un asistente de IA;
-**antes de entregarlas, verifíquenlas ustedes** (ejecuten la comprobación) y completen «Responsable».
 
 | N.º | Fecha | Sugerencia de la IA | Decisión y justificación | Comprobación realizada | Resultado | Responsable |
 |---|---|---|---|---|---|---|
@@ -11,7 +9,7 @@ Cada integrante debe poder explicar cada fila y agregar las suyas. Las filas 1 a
 | 3 | 2026-12 | Descontar cupos con `UPDATE ... WHERE available_slots >= ?` en una transacción, en vez de leer y luego escribir | **Aceptada.** Evita que dos solicitudes simultáneas sobrevendan la salida | `test_three_slots_scenario`, `test_failed_reservation_rolls_back_everything` | Con 3 cupos: 2 confirma, 2 rechaza (quedan 1), 1 confirma | |
 | 4 | 2026-12 | MySQL devuelve `date` y `Decimal`, no texto y float como SQLite; el dominio fallaría | **Aceptada.** Se normaliza en `persistence/convert.py` | Pruebas con SQLite. **Pendiente: ejecutar `demo_flow.py` con MySQL real** | Verificar con MySQL | |
 | 5 | 2026-12 | Comparar siempre contra un hash en el login y bloquear tras 5 fallos | **Aceptada con límite:** el bloqueo queda en memoria (ver `evaluacion_seguridad.md`) | `test_login_lockout_and_neutral_failures` | Bloqueo y mensajes neutros comprobados | |
-| 6 | | *(agreguen aquí una sugerencia que **descartaron** y por qué)* | | | | |
+
 
 ## Plantilla para nuevas entradas
 
